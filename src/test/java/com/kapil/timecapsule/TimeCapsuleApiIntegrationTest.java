@@ -46,6 +46,32 @@ class TimeCapsuleApiIntegrationTest {
     }
 
     @Test
+    void createUserRejectsInvalidEmail() throws Exception {
+        mvc.perform(post("/api/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Bad\",\"email\":\"not-an-email\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.validationErrors.email").exists());
+    }
+
+    @Test
+    void updateUserRejectsInvalidEmail() throws Exception {
+        String userJson = mvc.perform(post("/api/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Valid\",\"email\":\"valid-update@test.local\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long userId = json.readTree(userJson).get("id").asLong();
+
+        mvc.perform(put("/api/users/{id}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Valid\",\"email\":\"still@@broken\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.email").exists());
+    }
+
+    @Test
     void publicEndpointsNeedNoCredentialsAndOpenApiDeclaresNoSecurityScheme() throws Exception {
         mvc.perform(get("/api/users")).andExpect(status().isOk());
         mvc.perform(get("/api/capsules")).andExpect(status().isOk());
