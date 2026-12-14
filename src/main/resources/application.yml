@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+spring:
+  application:
+    name: digital-time-capsule-api-noauth
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/time_capsule?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:timecapsule}
+    password: ${DB_PASSWORD:timecapsule}
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+app:
+  unlock-scan-ms: ${UNLOCK_SCAN_MS:60000}
+  seed-demo-data: ${SEED_DEMO_DATA:true}

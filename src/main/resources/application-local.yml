@@ -1,0 +1,9 @@
+# Used only by `mvn spring-boot:run` (see spring-boot-maven-plugin in pom.xml).
+# Targets the MySQL server installed on this machine (port 3306), not the
+# Docker Compose MySQL (host port 3307). Runs on 8081 to avoid clashing with
+# the Docker `api` container on 8080. Env vars still override.
+server:
+  port: ${SERVER_PORT:8081}
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/time_capsule?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
